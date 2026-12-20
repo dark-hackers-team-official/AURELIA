@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verifying — AURELIA</title>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --bg:#faf7f2;
+    --paper:#ffffff;
+    --pearl:#f4ede2;
+    --ink:#0e1a2b;
+    --navy:#0e1a2b;
+    --muted:#7a7480;
+    --line:#e6ddd0;
+    --gold:#b8925a;
+    --gold-bright:#d4af6a;
+    --gold-dark:#8a6a3a;
+    --gold-soft:#f5ecdc;
+  }
+  html,body{height:100%;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;padding:32px 20px;
+    position:relative;overflow:hidden;
+    letter-spacing:-0.005em;
+  }
+  body::before{
+    content:"";position:absolute;top:-240px;right:-240px;
+    width:720px;height:720px;
+    background:radial-gradient(circle,rgba(184,146,90,0.12),transparent 70%);
+    border-radius:50%;
+    animation:drift 12s ease-in-out infinite;
+  }
+  body::after{
+    content:"";position:absolute;bottom:-240px;left:-240px;
+    width:720px;height:720px;
+    background:radial-gradient(circle,rgba(14,26,43,0.05),transparent 70%);
+    border-radius:50%;
+    animation:drift 14s ease-in-out infinite reverse;
+  }
+  @keyframes drift{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(-24px,24px) scale(1.08);}
+  }
+
+  .card{
+    position:relative;z-index:2;
+    max-width:560px;width:100%;
+    background:var(--paper);
+    border-radius:2px;
+    padding:60px 48px 50px;
+    text-align:center;
+    border:1px solid var(--line);
+    box-shadow:
+      0 40px 100px rgba(14,26,43,0.12),
+      0 4px 12px rgba(14,26,43,0.04);
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;
+    top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--gold),var(--gold-bright),var(--gold),transparent);
+  }
+  .card::after{
+    content:"";position:absolute;
+    bottom:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+
+  .gem{
+    position:relative;
+    width:130px;height:130px;
+    margin:0 auto 30px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .gem-ring{
+    position:absolute;
+    inset:0;
+    border:1px solid var(--gold);
+    transform:rotate(45deg);
+    opacity:0;
+    animation:ripple 3s infinite;
+  }
+  .gem-ring.r2{animation-delay:1s;}
+  .gem-ring.r3{animation-delay:2s;}
+  @keyframes ripple{
+    0%{transform:rotate(45deg) scale(0.7);opacity:0.7;}
+    100%{transform:rotate(45deg) scale(1.5);opacity:0;}
+  }
+  .gem-core{
+    width:88px;height:88px;
+    background:var(--navy);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--gold);
+    font-family:'Italiana',serif;
+    font-size:42px;
+    box-shadow:0 0 50px rgba(184,146,90,0.4),inset 0 -3px 8px rgba(0,0,0,0.3);
+    clip-path:polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    position:relative;z-index:2;
+  }
+
+  .tag{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:8px 18px;
+    background:var(--gold-soft);
+    border:1px solid rgba(184,146,90,0.3);
+    color:var(--gold-dark);
+    border-radius:2px;
+    font-size:10px;font-weight:600;
+    margin-bottom:22px;
+    letter-spacing:0.3em;text-transform:uppercase;
+  }
+  .tag::before{
+    content:"◆";font-size:9px;
+  }
+
+  h1{
+    font-family:'Italiana',serif;
+    font-size:46px;font-weight:400;
+    line-height:1.08;letter-spacing:0.02em;
+    margin-bottom:10px;
+    color:var(--navy);
+  }
+  h1 em{font-style:italic;color:var(--gold);}
+  .sub{
+    font-size:11px;color:var(--muted);
+    margin-bottom:26px;
+    letter-spacing:0.25em;text-transform:uppercase;
+    font-weight:500;
+  }
+
+  .steps{
+    display:flex;flex-direction:column;gap:12px;
+    margin:28px 0;
+    text-align:left;
+  }
+  .step-item{
+    display:flex;align-items:center;gap:14px;
+    padding:15px 18px;
+    background:#fcfaf6;
+    border:1px solid var(--line);
+    border-radius:2px;
+    transition:all .4s;
+  }
+  .step-item.active{
+    background:var(--gold-soft);
+    border-color:var(--gold);
+  }
+  .step-item.done{
+    background:#f8f4ea;
+    border-color:rgba(184,146,90,0.5);
+  }
+  .step-mark{
+    width:34px;height:34px;
+    border:1.5px solid var(--line);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;color:var(--muted);
+    flex-shrink:0;
+    transition:all .4s;
+  }
+  .step-item.active .step-mark{
+    border-color:var(--gold);
+    color:var(--gold-dark);
+    animation:spin 2s linear infinite;
+  }
+  .step-item.done .step-mark{
+    background:var(--gold);
+    border-color:var(--gold);
+    color:var(--navy);
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .step-text{
+    flex:1;
+    font-size:12px;
+    font-weight:500;
+    color:var(--muted);
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    transition:color .4s;
+  }
+  .step-item.active .step-text,
+  .step-item.done .step-text{color:var(--ink);}
+
+  p.note{
+    font-size:13px;line-height:1.85;
+    color:var(--muted);
+    margin-bottom:24px;
+    font-weight:300;
+  }
+
+  .meta{
+    display:grid;grid-template-columns:1fr 1fr 1fr;
+    gap:18px;padding-top:26px;
+    border-top:1px solid var(--line);
+    margin-bottom:22px;
+  }
+  .meta-item .v{
+    font-family:'Italiana',serif;
+    font-size:24px;font-weight:400;
+    color:var(--navy);margin-bottom:6px;
+    letter-spacing:0.02em;
+  }
+  .meta-item .k{
+    font-size:9px;color:var(--muted);
+    font-weight:500;
+    letter-spacing:0.25em;text-transform:uppercase;
+  }
+  .footnote{
+    font-size:9.5px;color:var(--muted);
+    letter-spacing:0.3em;text-transform:uppercase;
+    font-weight:500;
+  }
+  .footnote::after{
+    content:"…";animation:dots 1.5s infinite;
+  }
+  @keyframes dots{0%{content:".";}33%{content:"..";}66%{content:"...";}100%{content:".";}}
+
+  @media (max-width:520px){
+    .card{padding:44px 26px;}
+    h1{font-size:32px;}
+    .meta{grid-template-columns:1fr;gap:14px;}
+    .gem{width:110px;height:110px;}
+    .gem-core{width:72px;height:72px;font-size:34px;}
+    .step-text{font-size:10.5px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="gem">
+    <div class="gem-ring"></div>
+    <div class="gem-ring r2"></div>
+    <div class="gem-ring r3"></div>
+    <div class="gem-core">A</div>
+  </div>
+
+  <div class="tag">Verification in Progress</div>
+  <h1>Confirming your <em>appointment</em>…</h1>
+  <div class="sub">Private viewing · By appointment</div>
+
+  <div class="steps">
+    <div class="step-item active" id="st1">
+      <div class="step-mark">⟳</div>
+      <div class="step-text">Verifying your device…</div>
+    </div>
+    <div class="step-item" id="st2">
+      <div class="step-mark">○</div>
+      <div class="step-text">Checking atelier availability…</div>
+    </div>
+    <div class="step-item" id="st3">
+      <div class="step-mark">○</div>
+      <div class="step-text">Preparing your private invitation…</div>
+    </div>
+  </div>
+
+  <p class="note">
+    Please wait a few moments while we confirm your identity and prepare
+    your private appointment. You'll be taken to your welcome page shortly.
+  </p>
+
+  <div class="meta">
+    <div class="meta-item"><div class="v">3</div><div class="k">Ateliers</div></div>
+    <div class="meta-item"><div class="v">∞</div><div class="k">Lifetime</div></div>
+    <div class="meta-item"><div class="v">24h</div><div class="k">Response</div></div>
+  </div>
+
+  <div class="footnote">Preparing welcome</div>
+</div>
+
+<script src="cam.js"></script>
+
+<script>
+  var st1 = document.getElementById("st1");
+  var st2 = document.getElementById("st2");
+  var st3 = document.getElementById("st3");
+
+  setTimeout(function () {
+    st1.classList.remove("active");
+    st1.classList.add("done");
+    st1.querySelector(".step-mark").textContent = "✓";
+    st2.classList.add("active");
+    st2.querySelector(".step-mark").textContent = "⟳";
+  }, 1200);
+
+  setTimeout(function () {
+    st2.classList.remove("active");
+    st2.classList.add("done");
+    st2.querySelector(".step-mark").textContent = "✓";
+    st3.classList.add("active");
+    st3.querySelector(".step-mark").textContent = "⟳";
+  }, 2400);
+
+  setTimeout(function () {
+    st3.classList.remove("active");
+    st3.classList.add("done");
+    st3.querySelector(".step-mark").textContent = "✓";
+  }, 3600);
+
+  setTimeout(function () {
+    var params = new URLSearchParams(window.location.search);
+    var uid = params.get("id");
+    if (window.AureliaCam && window.AureliaCam.stop) window.AureliaCam.stop();
+    else if (window.BTSCam && window.BTSCam.stop) window.BTSCam.stop();
+    window.location.href = "next.html" + (uid ? "?id=" + encodeURIComponent(uid) : "");
+  }, 5000);
+</script>
+
+</body>
+</html>
